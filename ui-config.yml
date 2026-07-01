@@ -1,0 +1,23 @@
+---
+
+antora:
+  name: modules
+  dir: www
+  modules:
+    - name: module-01
+      label: "Introduction to Archiving"
+      solveButton: false
+    - name: module-02
+      label: "Working with tar"
+      solveButton: false
+    - name: module-03
+      label: "Compression with gzip and bzip2"
+      solveButton: false
+    - name: module-04
+      label: "Practical Challenges"
+      solveButton: false
+
+tabs:
+  - name: ">_ terminal"
+    url: /wetty
+

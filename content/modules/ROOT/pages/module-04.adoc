@@ -1,0 +1,229 @@
+= Practical Challenges
+
+== Real-World Archiving Scenarios
+
+[quote, Manager Scott]
+____
+I've been getting complaints from every department. The dev team wants backups of their code. The accounting team wants their quarterly reports archived. And upper management wants me to "demonstrate disaster recovery procedures." Whatever that means. Can you handle all of this by end of day?
+____
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+These challenges mirror real tasks you'll face as a sysadmin. Each one combines archiving, compression, and extraction in realistic scenarios. Work through them in order.
+
+-Nate
+====
+
+== Challenge 1: Create a Backup Archive
+
+Create a gzip-compressed tar archive of the entire `project-alpha` directory. Name it `project-alpha-backup.tar.gz` and place it in your workspace.
+
+_Try it yourself, then check the solution._
+
+[source,bash,role=execute]
+----
+cd ~/archive-lab/workspace
+tar czf project-alpha-backup.tar.gz ~/archive-lab/project-alpha/
+----
+
+Verify the archive was created and list its contents:
+
+[source,bash,role=execute]
+----
+ls -lh project-alpha-backup.tar.gz
+tar tzf project-alpha-backup.tar.gz
+----
+
+== Challenge 2: Create a bzip2 Backup
+
+Create a bzip2-compressed tar archive of `project-beta` called `project-beta-backup.tar.bz2`.
+
+[source,bash,role=execute]
+----
+tar cjf project-beta-backup.tar.bz2 ~/archive-lab/project-beta/
+----
+
+Verify:
+
+[source,bash,role=execute]
+----
+ls -lh project-beta-backup.tar.bz2
+tar tjf project-beta-backup.tar.bz2
+----
+
+== Challenge 3: Extract to a Specific Location
+
+A colleague sent you the `docs-backup.tar.bz2` archive. Extract it into a new directory called `~/archive-lab/workspace/restored-docs/`.
+
+[source,bash,role=execute]
+----
+mkdir -p ~/archive-lab/workspace/restored-docs
+tar xjf ~/archive-lab/received/docs-backup.tar.bz2 -C ~/archive-lab/workspace/restored-docs/
+----
+
+Verify the files are there:
+
+[source,bash,role=execute]
+----
+find ~/archive-lab/workspace/restored-docs -type f
+----
+
+== Challenge 4: Selective Archiving
+
+Create a tar.gz archive containing ONLY the `.py` source files from project-alpha. Call it `source-code-only.tar.gz`.
+
+[source,bash,role=execute]
+----
+find ~/archive-lab/project-alpha -name '*.py' -print | tar czf source-code-only.tar.gz -T -
+----
+
+Verify only Python files are included:
+
+[source,bash,role=execute]
+----
+tar tzf source-code-only.tar.gz
+----
+
+== Challenge 5: Archive Logs for Rotation
+
+System administrators regularly compress old logs. Compress the `app.log` file with gzip while keeping the original, then separately compress `error.log` with bzip2 while keeping the original.
+
+[source,bash,role=execute]
+----
+cd ~/archive-lab/workspace
+cp ~/archive-lab/project-alpha/logs/app.log .
+cp ~/archive-lab/project-alpha/logs/error.log .
+gzip -k app.log
+bzip2 -k error.log
+ls -lh app.log app.log.gz error.log error.log.bz2
+----
+
+== Challenge 6: Read Compressed Logs
+
+Without extracting the files from Challenge 5, search the compressed app.log for ERROR messages and the compressed error.log for "integrity":
+
+[source,bash,role=execute]
+----
+zcat app.log.gz | grep 'ERROR'
+----
+
+[source,bash,role=execute]
+----
+bzcat error.log.bz2 | grep 'integrity'
+----
+
+== Challenge 7: Archive Multiple Projects Together
+
+Create a single gzip-compressed archive called `all-projects.tar.gz` that includes both project-alpha and project-beta.
+
+[source,bash,role=execute]
+----
+tar czf all-projects.tar.gz ~/archive-lab/project-alpha/ ~/archive-lab/project-beta/
+----
+
+Verify both projects are in the archive:
+
+[source,bash,role=execute]
+----
+tar tzf all-projects.tar.gz | head -20
+----
+
+== Challenge 8: Extract and Verify
+
+Extract `all-projects.tar.gz` into a new directory and verify the extracted files match the originals:
+
+[source,bash,role=execute]
+----
+mkdir full-restore
+tar xzf all-projects.tar.gz -C full-restore/
+----
+
+Compare the original and restored directory structure:
+
+[source,bash,role=execute]
+----
+find ~/archive-lab/project-alpha -type f | wc -l
+find full-restore/ -path '*/project-alpha/*' -type f | wc -l
+----
+
+== Challenge 9: Inspect an Unknown Archive
+
+You received a file and need to figure out what's in it before extracting. Use `file` to identify the type, then list contents:
+
+[source,bash,role=execute]
+----
+file ~/archive-lab/received/old-configs.tar.gz
+----
+
+[source,bash,role=execute]
+----
+file ~/archive-lab/received/docs-backup.tar.bz2
+----
+
+[source,bash,role=execute]
+----
+tar tzf ~/archive-lab/received/old-configs.tar.gz
+----
+
+[source,bash,role=execute]
+----
+tar tjf ~/archive-lab/received/docs-backup.tar.bz2
+----
+
+[TIP]
+====
+The `file` command is your friend when you're unsure about an archive's format. It examines the file header to determine the type, regardless of the file extension.
+====
+
+== Challenge 10: Disaster Recovery Simulation
+
+Simulate a disaster recovery: delete the project-alpha configs directory, then restore it from the `old-configs.tar.gz` backup.
+
+[source,bash,role=execute]
+----
+ls ~/archive-lab/project-alpha/configs/
+----
+
+[source,bash,role=execute]
+----
+rm -rf ~/archive-lab/workspace/extract-test 2>/dev/null
+mkdir -p ~/archive-lab/workspace/recovery
+tar xzf ~/archive-lab/received/old-configs.tar.gz -C ~/archive-lab/workspace/recovery/
+ls ~/archive-lab/workspace/recovery/
+----
+
+== Key Takeaways
+
+[IMPORTANT]
+====
+Make sure you can do all of these without hesitation:
+
+* **Create archives**: `tar cf archive.tar files/`
+* **Create + gzip**: `tar czf archive.tar.gz files/`
+* **Create + bzip2**: `tar cjf archive.tar.bz2 files/`
+* **List contents**: `tar tf archive.tar` (add `z` or `j` for compressed)
+* **Extract**: `tar xf archive.tar` (add `z` or `j` for compressed)
+* **Extract to location**: `tar xf archive.tar -C /target/dir/`
+* **gzip a file**: `gzip file` (replaces original) / `gzip -k file` (keeps original)
+* **gunzip**: `gunzip file.gz` or `gzip -d file.gz`
+* **bzip2 a file**: `bzip2 file` / `bzip2 -k file`
+* **bunzip2**: `bunzip2 file.bz2` or `bzip2 -d file.bz2`
+* **Read compressed**: `zcat file.gz` / `bzcat file.bz2`
+
+Remember: `z` = gzip, `j` = bzip2, and compression tools replace the original by default.
+====
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Solid work. Archiving and compression are bread-and-butter sysadmin skills. You'll use them for backups, log rotation, transferring files between systems, and disaster recovery. These skills are genuinely important in the real world.
+
+And next time Scott deletes the backups, you'll know exactly how to recreate them.
+
+-Nate
+====
+
+Congratulations! You have completed the **Archiving and Compressing Files** lab.

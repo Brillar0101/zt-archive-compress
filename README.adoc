@@ -1,0 +1,62 @@
+=== Getting Started
+
+* Create a git repo from this template
+* Clone the repo and *cd* into it
+
+=== Lab Overview
+
+This lab teaches you how to **archive, compress, unpack, and uncompress files using tar, gzip, and bzip2**.
+
+Participants will learn:
+
+* The difference between archiving and compression
+* Creating, listing, and extracting tar archives
+* Compressing archives with gzip (tar czf) and bzip2 (tar cjf)
+* Using gzip/gunzip and bzip2/bunzip2 as standalone tools
+* Reading compressed files with zcat and bzcat
+* Practical backup and recovery scenarios
+
+=== Modules
+
+* *Module 01* - Introduction to Archiving and Compression
+* *Module 02* - Working with tar
+* *Module 03* - Compression with gzip and bzip2
+* *Module 04* - Practical Challenges
+
+=== Directory Structure
+
+.tree output
+[source,shell]
+----
+.
+├── README.adoc
+├── config
+│   ├── firewall.yaml
+│   ├── instances.yaml
+│   └── networks.yaml
+├── content
+│   ├── antora.yml
+│   └── modules/ROOT
+│       ├── assets/images
+│       │   └── example-image.png
+│       └── pages
+│           ├── module-01.adoc
+│           ├── module-02.adoc
+│           ├── module-03.adoc
+│           └── module-04.adoc
+├── runtime-automation
+│   ├── ansible.cfg
+│   ├── inventory
+│   ├── main.yml
+│   ├── module-01/
+│   ├── module-02/
+│   ├── module-03/
+│   └── module-04/
+├── setup-automation
+│   ├── ansible.cfg
+│   ├── main.yml
+│   └── setup-rhel.sh
+├── site.yml
+├── ui-config.yml
+└── utilities
+----

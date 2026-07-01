@@ -1,0 +1,230 @@
+= Compression with gzip and bzip2
+
+== Standalone Compression Tools
+
+While `tar` can invoke `gzip` and `bzip2` automatically, you should also know how to use these tools independently. Compressing and decompressing individual files is a common sysadmin task.
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Here's the thing about `gzip` and `bzip2` that trips people up: they work on single files and, by default, they **replace** the original file with the compressed version. This is different from `tar`, which creates a new file alongside the original.
+
+Keep that in mind as you work through this module.
+
+-Nate
+====
+
+== gzip Basics
+
+`gzip` compresses a file and adds the `.gz` extension. Let's work with a copy of the app log:
+
+[source,bash,role=execute]
+----
+cd ~/archive-lab/workspace
+cp ~/archive-lab/project-alpha/logs/app.log .
+ls -lh app.log
+----
+
+Now compress it:
+
+[source,bash,role=execute]
+----
+gzip app.log
+ls -lh app.log.gz
+----
+
+Notice that `app.log` is gone -- `gzip` replaced it with `app.log.gz`.
+
+== Decompressing with gunzip
+
+To decompress, use `gunzip` (or `gzip -d`):
+
+[source,bash,role=execute]
+----
+gunzip app.log.gz
+ls -lh app.log
+----
+
+The original file is restored and the `.gz` file is removed.
+
+== Keeping the Original with -k
+
+Use `-k` to **k**eep the original file:
+
+[source,bash,role=execute]
+----
+gzip -k app.log
+ls -lh app.log app.log.gz
+----
+
+Both files now exist. Clean up the compressed copy for the next exercise:
+
+[source,bash,role=execute]
+----
+rm app.log.gz
+----
+
+== Viewing Compressed Files with zcat
+
+You can view the contents of a gzip-compressed file without extracting it using `zcat`:
+
+[source,bash,role=execute]
+----
+gzip -k app.log
+zcat app.log.gz
+----
+
+This is extremely useful for reading compressed log files. You can even pipe it to `grep`:
+
+[source,bash,role=execute]
+----
+zcat app.log.gz | grep 'ERROR'
+----
+
+Clean up:
+
+[source,bash,role=execute]
+----
+rm app.log.gz
+----
+
+== Compression Levels
+
+`gzip` supports compression levels from 1 (fastest, least compression) to 9 (slowest, best compression). Default is 6.
+
+[source,bash,role=execute]
+----
+gzip -1 -k app.log && mv app.log.gz app-fast.gz
+gzip -9 -k app.log && mv app.log.gz app-best.gz
+ls -lh app-fast.gz app-best.gz
+----
+
+[source,bash,role=execute]
+----
+rm app-fast.gz app-best.gz
+----
+
+== bzip2 Basics
+
+`bzip2` works very similarly to `gzip` but generally achieves better compression at the cost of speed. It uses the `.bz2` extension.
+
+Compress:
+
+[source,bash,role=execute]
+----
+bzip2 -k app.log
+ls -lh app.log app.log.bz2
+----
+
+== Decompressing with bunzip2
+
+Decompress with `bunzip2` (or `bzip2 -d`):
+
+[source,bash,role=execute]
+----
+rm app.log
+bunzip2 app.log.bz2
+ls -lh app.log
+----
+
+== Viewing bzip2 Files with bzcat
+
+Just like `zcat` for gzip, `bzcat` lets you view bzip2 compressed files:
+
+[source,bash,role=execute]
+----
+bzip2 -k app.log
+bzcat app.log.bz2 | head -5
+----
+
+== Comparing gzip vs bzip2
+
+Let's do a proper comparison with a larger file. First, create one by concatenating the log multiple times:
+
+[source,bash,role=execute]
+----
+for i in $(seq 1 20); do cat app.log >> big-log.txt; done
+ls -lh big-log.txt
+----
+
+Now compress with both tools:
+
+[source,bash,role=execute]
+----
+gzip -k big-log.txt
+bzip2 -k big-log.txt
+ls -lh big-log.txt big-log.txt.gz big-log.txt.bz2
+----
+
+[cols="1,2,2"]
+|===
+|Feature |gzip |bzip2
+
+|Speed
+|Faster
+|Slower
+
+|Compression ratio
+|Good
+|Better
+
+|Extension
+|`.gz`
+|`.bz2`
+
+|Decompress command
+|`gunzip` or `gzip -d`
+|`bunzip2` or `bzip2 -d`
+
+|View without extracting
+|`zcat`
+|`bzcat`
+
+|Keep original
+|`-k`
+|`-k`
+|===
+
+Clean up the comparison files:
+
+[source,bash,role=execute]
+----
+rm big-log.txt big-log.txt.gz big-log.txt.bz2 app.log.bz2
+----
+
+== Compressing Multiple Files
+
+Remember: `gzip` and `bzip2` work on individual files. To compress multiple files, you either:
+
+1. Use a loop
+2. Archive first with `tar`, then compress (or use `tar czf` / `tar cjf`)
+
+Using a loop:
+
+[source,bash,role=execute]
+----
+cp ~/archive-lab/project-alpha/logs/*.log .
+gzip -k *.log
+ls -lh *.gz
+----
+
+Clean up:
+
+[source,bash,role=execute]
+----
+rm *.log *.gz
+----
+
+[IMPORTANT]
+====
+Key points to remember:
+
+* `gzip` / `gunzip` -- compress/decompress with `.gz`
+* `bzip2` / `bunzip2` -- compress/decompress with `.bz2`
+* Both tools **replace** the original by default (use `-k` to keep it)
+* `zcat` reads `.gz` files; `bzcat` reads `.bz2` files
+* Neither tool handles directories -- use `tar` for that
+====
+
+Click *Next* for practical challenges combining everything you've learned.

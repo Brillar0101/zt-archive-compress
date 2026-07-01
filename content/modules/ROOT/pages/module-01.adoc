@@ -1,0 +1,119 @@
+= Introduction to Archiving and Compression
+
+== The Situation at Super-Business
+
+[quote, Manager Scott]
+____
+I need you to package up Project Alpha and send it to the vendor. Just zip it or whatever. Also, I deleted the backup copies last week because they were "taking up too much space." We should probably make new ones. How hard can it be?
+____
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Hey there. So Scott deleted the backups. Again. Good news is we still have the live project files, so nothing is lost yet. Let's use this as a learning opportunity.
+
+On Linux, archiving and compression are two separate concepts, and understanding the difference is essential:
+
+- **Archiving** means bundling multiple files and directories into a single file (preserving structure, permissions, ownership)
+- **Compression** means reducing the size of a file using an algorithm
+
+The `tar` command handles archiving. `gzip` and `bzip2` handle compression. `tar` can also invoke compression tools in a single command, which is what you'll do most often in practice.
+
+Let's get started.
+
+-Nate
+====
+
+== Your Lab Environment
+
+Your home directory contains an `archive-lab/` folder with sample project files:
+
+[source,bash,role=execute]
+----
+ls -la ~/archive-lab/
+----
+
+Explore the project structure:
+
+[source,bash,role=execute]
+----
+find ~/archive-lab/project-alpha -type f
+----
+
+[source,bash,role=execute]
+----
+find ~/archive-lab/project-beta -type f
+----
+
+There's also a `received/` directory with some pre-made archives you'll practice extracting later:
+
+[source,bash,role=execute]
+----
+ls -la ~/archive-lab/received/
+----
+
+And a `workspace/` directory where you can experiment freely:
+
+[source,bash,role=execute]
+----
+ls -la ~/archive-lab/workspace/
+----
+
+== Understanding the Tools
+
+Here's a quick overview of the three tools you'll master in this lab:
+
+[cols="1,2,2"]
+|===
+|Tool |Purpose |Common Extensions
+
+|`tar`
+|Archive (bundle) files together
+|`.tar`
+
+|`gzip`
+|Compress a single file
+|`.gz`
+
+|`bzip2`
+|Compress a single file (higher ratio, slower)
+|`.bz2`
+|===
+
+When combined:
+
+[cols="1,2"]
+|===
+|Extension |Meaning
+
+|`.tar.gz` or `.tgz`
+|tar archive compressed with gzip
+
+|`.tar.bz2` or `.tbz2`
+|tar archive compressed with bzip2
+|===
+
+== Archiving vs. Compression
+
+A key distinction to remember:
+
+* `tar` alone creates an archive (same total size, single file)
+* `gzip`/`bzip2` alone compresses a single file (smaller, but can't handle directories)
+* `tar` + compression = archive multiple files into one compressed file
+
+Let's see the difference. First, check the total size of the project:
+
+[source,bash,role=execute]
+----
+du -sh ~/archive-lab/project-alpha/
+----
+
+You'll create archives of different types in the next modules and compare their sizes.
+
+[IMPORTANT]
+====
+Make sure you can create, compress, and extract archives without looking anything up. The `tar` command flags and the difference between `gzip` and `bzip2` are must-know material for any system administrator.
+====
+
+Click *Next* to start working with `tar`.

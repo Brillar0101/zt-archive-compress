@@ -1,0 +1,233 @@
+= Working with tar
+
+== The tar Command
+
+`tar` stands for **t**ape **ar**chive. It bundles files and directories into a single archive file while preserving directory structure, permissions, and ownership.
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+The `tar` command has been around since the early days of Unix. The key flags you need to memorize are:
+
+* `c` -- **c**reate an archive
+* `x` -- e**x**tract an archive
+* `t` -- lis**t** contents of an archive
+* `f` -- specify the **f**ile name (almost always used)
+* `v` -- **v**erbose output
+* `z` -- compress/decompress with g**z**ip
+* `j` -- compress/decompress with b**j**ip2 (think "j" for bzip2)
+
+Master these and you're set.
+
+-Nate
+====
+
+== Creating a tar Archive
+
+Let's create a basic tar archive of Project Alpha. Navigate to the workspace first:
+
+[source,bash,role=execute]
+----
+cd ~/archive-lab/workspace
+----
+
+Create an archive:
+
+[source,bash,role=execute]
+----
+tar cf project-alpha.tar ~/archive-lab/project-alpha/
+----
+
+The `c` flag means "create" and `f` means "the next argument is the filename." No dash is needed before the flags (though `tar -cf` works too).
+
+Check that it was created:
+
+[source,bash,role=execute]
+----
+ls -lh project-alpha.tar
+----
+
+== Verbose Mode
+
+Add `v` for verbose output to see what's being archived:
+
+[source,bash,role=execute]
+----
+tar cvf project-alpha-verbose.tar ~/archive-lab/project-alpha/
+----
+
+This shows every file as it's added to the archive.
+
+== Listing Archive Contents
+
+Use `t` to list what's inside an archive without extracting:
+
+[source,bash,role=execute]
+----
+tar tf project-alpha.tar
+----
+
+With verbose for more details (permissions, sizes, dates):
+
+[source,bash,role=execute]
+----
+tar tvf project-alpha.tar
+----
+
+== Extracting an Archive
+
+Extract the archive to see the files restored:
+
+[source,bash,role=execute]
+----
+mkdir extract-test
+tar xf project-alpha.tar -C extract-test/
+----
+
+The `-C` flag specifies the target directory. Check what was extracted:
+
+[source,bash,role=execute]
+----
+ls -R extract-test/
+----
+
+== Creating Archives with Compression
+
+This is where `tar` becomes truly powerful -- combining archiving and compression in one command.
+
+=== tar + gzip (.tar.gz)
+
+Use the `z` flag to compress with gzip:
+
+[source,bash,role=execute]
+----
+tar czf project-alpha.tar.gz ~/archive-lab/project-alpha/
+----
+
+=== tar + bzip2 (.tar.bz2)
+
+Use the `j` flag to compress with bzip2:
+
+[source,bash,role=execute]
+----
+tar cjf project-alpha.tar.bz2 ~/archive-lab/project-alpha/
+----
+
+== Comparing Sizes
+
+Now let's compare the sizes of all three:
+
+[source,bash,role=execute]
+----
+ls -lh project-alpha.tar project-alpha.tar.gz project-alpha.tar.bz2
+----
+
+You should see:
+
+* `.tar` -- largest (no compression)
+* `.tar.gz` -- smaller (gzip compression)
+* `.tar.bz2` -- often smallest (bzip2 has better compression ratio but is slower)
+
+== Extracting Compressed Archives
+
+`tar` automatically detects the compression format when extracting. You just add the appropriate flag:
+
+Extract a gzip-compressed archive:
+
+[source,bash,role=execute]
+----
+mkdir extract-gz
+tar xzf project-alpha.tar.gz -C extract-gz/
+ls extract-gz/
+----
+
+Extract a bzip2-compressed archive:
+
+[source,bash,role=execute]
+----
+mkdir extract-bz2
+tar xjf project-alpha.tar.bz2 -C extract-bz2/
+ls extract-bz2/
+----
+
+== Listing Contents of Compressed Archives
+
+You can list contents of compressed archives too:
+
+[source,bash,role=execute]
+----
+tar tzf project-alpha.tar.gz
+----
+
+[source,bash,role=execute]
+----
+tar tjf project-alpha.tar.bz2
+----
+
+== Extracting Specific Files
+
+You can extract individual files from an archive. First, list the contents to find the exact path:
+
+[source,bash,role=execute]
+----
+tar tzf project-alpha.tar.gz | grep 'app.conf'
+----
+
+Then extract just that file:
+
+[source,bash,role=execute]
+----
+tar xzf project-alpha.tar.gz --include='*/app.conf' -C extract-gz/
+----
+
+== Archiving Multiple Directories
+
+You can archive multiple directories in one command:
+
+[source,bash,role=execute]
+----
+tar czf both-projects.tar.gz ~/archive-lab/project-alpha/ ~/archive-lab/project-beta/
+----
+
+Verify the contents:
+
+[source,bash,role=execute]
+----
+tar tzf both-projects.tar.gz
+----
+
+== Practice: Extract the Received Archives
+
+Try extracting the pre-made archives in the `received/` directory:
+
+[source,bash,role=execute]
+----
+mkdir received-extract
+tar xzf ~/archive-lab/received/old-configs.tar.gz -C received-extract/
+ls -R received-extract/
+----
+
+[source,bash,role=execute]
+----
+tar xzf ~/archive-lab/received/logs-backup.tar.gz -C received-extract/
+ls -R received-extract/
+----
+
+[source,bash,role=execute]
+----
+tar xjf ~/archive-lab/received/docs-backup.tar.bz2 -C received-extract/
+ls -R received-extract/
+----
+
+[TIP]
+====
+Memory aid for tar flags:
+
+* **c**reate, e**x**tract, lis**t** -- the action
+* **f**ile -- always needed (specifies the archive name)
+* **v**erbose -- optional, shows progress
+* **z** = g**z**ip, **j** = b**j**ip2 -- the compression
+====
+
+Click *Next* to learn about using `gzip` and `bzip2` as standalone tools.
